@@ -13355,3 +13355,45 @@ voices only):
   (toast-1.png); `-100` the same with the "ü" drawn.
 - US lane build compiled with both changes; Python tests below. Not heard by a person: the voice
   choice is from the log.
+
+## v0.6.0 release checks (2026-12-11)
+
+On main `52a39cd` (the European disc complete: Japanese voices, HD pack, our text and speech in five
+languages, the movie index fix, the "?" sliver fix):
+
+- **Python tests**: 114 run, OK (1 skipped); `tools/switches.py` and `tools/i18n.py` leave the
+  generated files unchanged (`--check`: 107 rows).
+- **Smoke test, US disc** (`tools/smoke.sh` from main): title 59.92, street 29.96, battle 29.95,
+  movie 29.97, memcard 29.96 flips/s, all passed (`smoke-*-3977..3981`); the card restored.
+- **Smoke test, European disc** (the European checkout at main, its build rebuilt): title 29.98,
+  street 29.96, battle 29.95, movie 29.97, memcard 29.97 flips/s, all passed against its references
+  (`eu-smoke-*-101..105` in the European checkout); its card back to the forest save alone.
+- **Player builds** (`tools/build-windows.ps1 -Stage Runtime -BuildRoot ...`, no `-Dev`):
+  `build-player` (US) and `build-eu-player` (European, from the European checkout), both clang-cl,
+  `FALENA_DEV` off, no errors; `FalenaReborn.exe` 162,397,696 and 163,103,232 bytes
+  (`sandbox-update-run27/player-build-us.log`, `-eu.log`). Unlike v0.5.0, the US size differs from
+  the sandbox's (162,382,848, built from the same commit in another folder): not followed up.
+- **Player builds started as players do** (`play-check-060/play-check.ps1`: the disc image, the
+  disc's CD service, an empty temporary settings file, 60 s, then that process stopped): US, HD
+  textures (7,608) and the intro movie streaming; European, the European program, HD textures with the
+  two font pairings (7,610), the pack's font loaded at the language screen; no error line in either.
+- **Clean-PC update from v0.5.0** (Windows Sandbox run 27, `private/attempts/sandbox-update-run27`;
+  setup exe built from main `52a39cd`): A, v0.5.0 set up from scratch in 22 min (clang-cl,
+  `FalenaReborn.exe` 162,363,392 bytes, as v0.5.0's player build); a test save and `SUIKODEN_FPS60=1`
+  added; B, setup updated the folder to main in 3.5 min (translation re-run, `fixes` 0a747d53 ->
+  0ab16ced, no generated file changed, the runtime rebuilt: 162,382,848 bytes); the save untouched
+  (same hash), `settings.ini` kept `SUIKODEN_FPS60=1`; C, setup again 1 min. Not covered: running the
+  game (no GPU in the sandbox).
+- **Clean-PC setup with the European disc** (Windows Sandbox run 28, `private/attempts/sandbox-eu-run28`;
+  the same setup exe and source; the European 1.01 image and the Japanese image copied into the
+  sandbox's input): A, setup from scratch in 22 min: the disc prepared as SLES-54087, the HD texture
+  pack installed (7,646 files; setup skipped it on this disc before v0.6), the European game built
+  (178 stubs, 0 errors, 17 overlays, clang-cl), `FalenaReborn.exe` 163,103,232 bytes, the same size
+  as the local European player build. B, setup again with `FALENA_SETUP_AUTO_VOICES` set to the
+  Japanese image: the Japanese voices built in under a minute (`GEN5_ADX.AFS` 935,673,856 bytes, 55
+  movie files, `settings.ini` `SUIKODEN_VOICES=ja`); the Ready page shows the European image, the HD
+  pack installed and the Japanese voices on with movies (`B-setup/6-voices.png`). The first sandbox
+  run of the voice build. (Its `GEN5_ADX.json` is one byte longer than the one on this PC, which was
+  built on 2026-11-26 by an older `jp_voices.py`; the European and US builds by the current tool were
+  byte-identical, DEVLOG "Japanese voices on the European disc".) Not covered: running the game.
+- **Release notes**: the draft's first line became the release's summary.
